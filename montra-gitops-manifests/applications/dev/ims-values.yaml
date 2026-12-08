@@ -1,0 +1,75 @@
+nameOverride: ims-dev
+fullnameOverride: ims-dev
+
+global:
+  replicaCount: 1
+  namespace: dev
+  environment: {}
+
+deployment:
+  image:
+    name: "asia-south2-docker.pkg.dev/development-498908/dev-app-images/ims"
+    tag: "latest"
+
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+  envFrom:
+    - secretRef:
+        name: ims-service-secret
+
+  environment: {}
+
+  livenessProbe:
+    httpGet:
+      path: /instacard/health
+      port: http
+    initialDelaySeconds: 90
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 5
+
+  readinessProbe:
+    httpGet:
+      path: /instacard/health
+      port: http
+    initialDelaySeconds: 80
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 6
+
+service:
+  type: ClusterIP
+  specs:
+    - name: http
+      port: 80
+      targetPort: 8080
+
+
+
+pdb:
+  enabled: false
+  minAvailable: 1
+
+configmap:
+  enabled: false
+  data: {}
+
+secret:
+  enabled: false
+  data: {}
+
+networkPolicy:
+  enabled: false
+
+hpa:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPU: 70
+  targetMemory: 80

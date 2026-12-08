@@ -1,0 +1,77 @@
+nameOverride: apigateway-dev
+fullnameOverride: apigateway-dev
+
+global:
+  replicaCount: 1
+  namespace: dev
+
+deployment:
+  image:
+    name: "asia-south2-docker.pkg.dev/development-498908/dev-app-images/apigateway"
+    tag: "e984cd5"
+
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+      
+  # Load Spring Boot DB environment variables directly from ESO secret
+  # envFrom:
+  #   - secretRef:
+  #       name: dev-cloudsql-db-secret
+
+
+
+  # livenessProbe:
+  #   httpGet:
+  #     path: /actuator/health
+  #     port: http
+  #   initialDelaySeconds: 90
+  #   periodSeconds: 10
+  #   timeoutSeconds: 5
+  #   failureThreshold: 5
+
+  # readinessProbe:
+  #   httpGet:
+  #     path: /actuator/health
+  #     port: http
+  #   initialDelaySeconds: 80
+  #   periodSeconds: 10
+  #   timeoutSeconds: 5
+  #   failureThreshold: 6
+
+service:
+  type: ClusterIP
+  specs:
+    - name: http
+      port: 80
+      targetPort: 8080
+
+
+pdb:
+  enabled: false
+  minAvailable: 1
+
+
+configmap:
+  enabled: false
+  data: {}
+
+
+secret:
+  enabled: false
+  data: {}
+
+
+networkPolicy:
+  enabled: false
+
+hpa:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPU: 70
+  targetMemory: 80
